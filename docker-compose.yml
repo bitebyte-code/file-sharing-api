@@ -1,0 +1,21 @@
+services:
+  api:
+    build: .
+    ports:
+      - "5000:5000"
+    env_file:
+      - .env
+    environment:
+      MONGO_URI: mongodb://mongo:27017/file_sharing_api
+    depends_on:
+      - mongo
+    volumes:
+      - uploads:/app/uploads
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    volumes:
+      - mongo_data:/data/db
+volumes:
+  mongo_data:
+  uploads:

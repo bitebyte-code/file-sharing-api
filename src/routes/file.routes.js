@@ -1,0 +1,14 @@
+const router = require("express").Router();
+const rateLimit = require("express-rate-limit");
+const auth = require("../middleware/auth.middleware");
+const upload = require("../middleware/upload.middleware");
+const controller = require("../controllers/file.controller");
+const uploadLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: Number(process.env.UPLOAD_RATE_LIMIT || 10), standardHeaders: true, legacyHeaders: false, message: { success: false, message: "Too many upload requests; try later" } });
+router.use(auth);
+router.get("/storage/usage", controller.getStorageUsage);
+router.post("/upload", uploadLimiter, upload.single("file"), controller.uploadFile);
+router.get("/", controller.getMyFiles);
+router.get("/:id/download", controller.downloadFile);
+router.get("/:id", controller.getFileDetails);
+router.delete("/:id", controller.deleteFile);
+module.exports = router;

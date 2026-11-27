@@ -1,0 +1,11 @@
+const router = require("express").Router();
+const rateLimit = require("express-rate-limit");
+const auth = require("../middleware/auth.middleware");
+const controller = require("../controllers/share.controller");
+const shareLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: Number(process.env.SHARE_RATE_LIMIT || 20), standardHeaders: true, legacyHeaders: false, message: { success: false, message: "Too many share requests; try later" } });
+router.get("/my/list", auth, controller.getMyShares);
+router.delete("/revoke/:shareId", auth, controller.revokeShare);
+router.post("/:fileId/create", auth, shareLimiter, controller.createShare);
+router.get("/:token", controller.getSharedFile);
+router.post("/:token/download", controller.downloadSharedFile);
+module.exports = router;
